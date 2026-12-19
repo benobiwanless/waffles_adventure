@@ -1,7 +1,7 @@
-# Waffle's Woodland Adventure — 3.0: The Great Woodland
+# Waffle's Woodland Adventure — 3.1: The Great Woodland
 For an existing GitHub Pages installation, replace index.html, game.js, world3d.js, and ADD woodland-journey.mp3. For a new installation upload all files in this ZIP to the root of the repository. Refresh after deployment. The older woodland-adventure.mp3 is no longer used.
 
-Explore 25 connected woodland regions (30,000 × 21,000 world units), 1,235 collectible treasures, 75 hidden chests, 25 ancient relics and 52 landmarks. The existing quest is the opening story; the great treasure hunt continues afterward. Use the full map to see region discovery and collection progress; click a region to zoom in. Exact treasure locations are hidden. Every region completed grants bonus XP. Existing save data is retained locally.
+Explore 25 connected woodland regions (30,000 × 21,000 world units), 1,235 collectible treasures, 75 hidden chests, 25 ancient relics and 52 landmarks. The existing quest is the opening story; the great treasure hunt continues afterward. Use the full map to see region discovery and collection progress; click a region to zoom in. Exact treasure locations are hidden by default. Use Show Treasures on the full map to reveal color-coded uncollected items on the world map, regional maps and desktop minimap; Hide Treasures restores exploration mode. Every region completed grants bonus XP. Existing save data is retained locally.
 
 Controls: WASD/arrows, Shift to run, Space to jump, E to interact, M to open world map. Phone/tablet: drag joystick and use Run and Jump buttons; hamburger menu opens settings and inventory. The recommended mode is overhead; 3D remains experimental.
 
