@@ -183,11 +183,11 @@ musicBtn.onclick=async()=>{if(musicBusy)return;if(musicOn){stopMusic();return}mu
  musicSource=audio.createBufferSource();musicSource.buffer=musicBuffer;musicSource.loop=true;musicSource.loopStart=0;musicSource.loopEnd=Math.min(MUSIC_DURATION,musicBuffer.duration);
  if(!musicGain){musicGain=audio.createGain();musicGain.connect(audio.destination)}musicGain.gain.value=.47;musicSource.connect(musicGain);musicSource.start();musicOn=true;audioLabel(musicBtn,'Music',true);
  }catch{try{musicFallback??=new Audio(MUSIC_FILE);musicFallback.loop=true;musicFallback.volume=.47;await musicFallback.play();musicOn=true;audioLabel(musicBtn,'Music',true)}catch{musicOn=false;musicBtn.textContent='Music retry';musicBtn.setAttribute('aria-pressed','false');notice('Check that woodland-journey.mp3 was uploaded.')}}finally{musicBusy=false}};
-const walkFrames={front:[],side:[],back:[]};let gait=0,velocityX=0,velocityY=0,runToggle=false,lastStep=-1;
+const walkFrames={front:[],side:[],back:[]};let gait=0,velocityX=0,velocityY=0,lastStep=-1;
 atlas('waffle-walk-front.webp',4,1,a=>walkFrames.front=a,[0,.25,.5,.75,1],[0,1]);
 atlas('waffle-walk-relaxed.webp',4,1,a=>walkFrames.side=a,[0,.25,.5,.75,1],[0,1]);
 atlas('waffle-walk-back.webp',4,1,a=>walkFrames.back=a,[0,.25,.5,.75,1],[0,1]);
-const runControl=document.getElementById('runToggle');document.getElementById('jumpBtn')?.addEventListener('click',jump);document.getElementById('view-mode')?.addEventListener('click',()=>{if(settingsOpen)setSettings(false);cycleView()});runControl?.addEventListener('click',()=>{runToggle=!runToggle;runControl.textContent=runToggle?'Run on':'Run';runControl.setAttribute('aria-pressed',String(runToggle))});
+document.getElementById('view-mode')?.addEventListener('click',()=>{if(settingsOpen)setSettings(false);cycleView()});
 // Short, varied woodland footfalls and small, temporary three-toed prints.
 // Source: Joseph Sardin, "Feet in Leaves #1", BigSoundBank, CC0.
  // Edited into 12 separate 400ms outdoor recorded footfalls.
@@ -237,7 +237,7 @@ $('restart').onclick=()=>{if(!confirm('Start over and erase this adventure’s p
 function restartAdventure(){
  if(settingsOpen)setSettings(false);if(mapOpen)toggleMap();modal=false;callback=null;$('dialog').style.display='none';
  state={phase:0,xp:0,berries:0,stones:0,acorns:0,got:[],seen:[],regions:[0],chests:0,relics:0,relicRegions:[]};gotSet.clear();regionFound.fill(0);
- p={x:450,y:1320,dir:2,facing:Math.PI};target=null;keys.clear();releaseJoystick();velocityX=velocityY=0;jumpY=jumpV=0;gait=0;lastStep=-1;runToggle=false;runControl.textContent='Run';runControl.setAttribute('aria-pressed','false');footprints.length=0;cameraReady=false;yaw=.91;lookPitch=-.12;area='';changeView('map');
+ p={x:450,y:1320,dir:2,facing:Math.PI};target=null;keys.clear();releaseJoystick();velocityX=velocityY=0;jumpY=jumpV=0;gait=0;lastStep=-1;footprints.length=0;cameraReady=false;yaw=.91;lookPitch=-.12;area='';changeView('map');
  try{localStorage.removeItem('waffle-v2')}catch{}hud();save();minimap();notice('New adventure — Level 1');
 }
 function safe(x,y){return x>28&&x<W-28&&y>60&&y<H-25&&!pondAt(x,y,15)&&!nearby(treeIndex,x-28,y-28,x+28,y+28).some(q=>Math.hypot(q.x-x,q.y-y)<18*q.s)}
@@ -265,11 +265,13 @@ $('fullMap').addEventListener('click',e=>{if(mapRegion>=0)return;let b=$('fullMa
 function toggleMap(){if(settingsOpen)setSettings(false);releaseJoystick();mapOpen=!mapOpen;mapRegion=-1;$('mapOverlay').hidden=!mapOpen;target=null;keys.clear();if(mapOpen)worldMap()}
 $('mapBtn').onclick=toggleMap;$('closeMap').onclick=toggleMap;mini.onclick=toggleMap;addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&!e.repeat)toggleMap();if(e.key==='Escape'&&mapOpen)toggleMap()});
 let time=0,last=performance.now(),lastSave=0,lastMap=0,area='';hud();changeView('map');function frame(now){let dt=Math.min(.06,(now-last)/1000);last=now;time+=dt;let dx=0,dy=0;if(!modal&&!mapOpen&&!settingsOpen){if(viewMode!=='map'){turnCamera(((keys.has('turnRight')?1:0)-(keys.has('turnLeft')?1:0))*dt*1.6)}dx=(keys.has('right')?1:0)-(keys.has('left')?1:0);dy=(keys.has('down')?1:0)-(keys.has('up')?1:0);if(joyPointer!==null){dx=joyX;dy=joyY}if(viewMode!=='map'&&(dx||dy)){let rx=dx,ry=dy;dx=rx*Math.cos(yaw)-ry*Math.sin(yaw);dy=rx*Math.sin(yaw)+ry*Math.cos(yaw)}if(target&&!dx&&!dy){let d=dist(p,target);if(d<8)target=null;else{dx=(target.x-p.x)/d;dy=(target.y-p.y)/d}}}
-let running=keys.has('run')||runToggle,requested=Math.hypot(dx,dy),speed=(running?335:205)*(joyPointer!==null?Math.min(1,requested):1);
+// Analog joystick: small deflections creep, mid-range walks, full deflection runs.
+const WALK_SPEED=205,RUN_SPEED=335;
+let joystickActive=joyPointer!==null,requested=Math.hypot(dx,dy),speed=joystickActive?RUN_SPEED*Math.min(1,requested):(keys.has('run')?RUN_SPEED:WALK_SPEED);
 if(target&&requested&&!keys.has('up')&&!keys.has('down')&&!keys.has('left')&&!keys.has('right'))speed=Math.min(speed,Math.max(50,dist(p,target)*5.5));
 let desiredX=requested?dx/requested*speed:0,desiredY=requested?dy/requested*speed:0;let accel=1-Math.exp(-dt*(requested?13:22));velocityX+=(desiredX-velocityX)*accel;velocityY+=(desiredY-velocityY)*accel;if(modal||mapOpen||settingsOpen){velocityX=0;velocityY=0}
 let oldX=p.x,oldY=p.y,vx=velocityX*dt,vy=velocityY*dt;if(Math.abs(vx)>.01&&safe(p.x+vx,p.y))p.x+=vx;else if(Math.abs(vx)>.01)velocityX=0;if(Math.abs(vy)>.01&&safe(p.x,p.y+vy))p.y+=vy;else if(Math.abs(vy)>.01)velocityY=0;
-let moved=Math.hypot(p.x-oldX,p.y-oldY),moving=moved>.12;if(moving){p.facing=Math.atan2(p.x-oldX,-(p.y-oldY));if(requested)p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy<0?0:2);gait+=moved/(running?128:106);let step=Math.floor(gait*2);if(step!==lastStep){if(lastStep>=0&&jumpY<=0&&jumpV<=0)footstep();lastStep=step}}else if(target&&requested&&Math.abs(vx)+Math.abs(vy)>.3){target=null;velocityX=velocityY=0;}if(jumpY>0||jumpV>0){jumpY+=jumpV*dt;jumpV-=600*dt;if(jumpY<0){jumpY=0;jumpV=0;footstep(true)}}
+let moved=Math.hypot(p.x-oldX,p.y-oldY),moving=moved>.12;if(moving){p.facing=Math.atan2(p.x-oldX,-(p.y-oldY));if(requested)p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy<0?0:2);let runBlend=joystickActive?clamp((moved/Math.max(dt,.001)-WALK_SPEED)/(RUN_SPEED-WALK_SPEED),0,1):(keys.has('run')?1:0);gait+=moved/(106+22*runBlend);let step=Math.floor(gait*2);if(step!==lastStep){if(lastStep>=0&&jumpY<=0&&jumpV<=0)footstep();lastStep=step}}else if(target&&requested&&Math.abs(vx)+Math.abs(vy)>.3){target=null;velocityX=velocityY=0;}if(jumpY>0||jumpV>0){jumpY+=jumpV*dt;jumpV-=600*dt;if(jumpY<0){jumpY=0;jumpV=0;footstep(true)}}
 
 const rId=regionId(p.x,p.y);if(!state.regions.includes(rId)){state.regions.push(rId);state.xp+=50;notice('New region: '+regions[rId].name+' · 50 XP');hud();save()}
 for(const a of nearby(itemIndex,p.x-50,p.y-50,p.x+50,p.y+50)){if(gotSet.has(a.id)||dist(p,a)>45)continue;if(a.type==='stone'&&a.id<35&&state.phase<2)continue;gotSet.add(a.id);state.got.push(a.id);regionFound[a.region]++;pickupSound(a.type);let amount=a.type==='relic'?250:a.type==='chest'?100:a.type==='stone'?30:15;state.xp+=amount;
