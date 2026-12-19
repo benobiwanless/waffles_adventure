@@ -1,16 +1,7 @@
-# Waffle's Woodland Adventure
-
-A standalone browser RPG. No account, API key, server, or build step required.
-
-## GitHub Pages
-1. Extract the ZIP.
-2. Upload all extracted files (not the ZIP or enclosing directory) to the root of your repository.
-3. In repository Settings > Pages, choose Deploy from a branch, then main and /(root). Save.
-4. Open the URL shown by GitHub Pages once deployment completes.
-
-## Play
-WASD or arrows: walk. Shift: run. Space: jump. E: interact.
-Click/tap a trail to walk there. M or Full map: open the large map.
-Music and Sound can be enabled independently with their buttons.
-Overhead is the optimized default; 3D is an experimental optional view.
-Progress is stored locally in the browser.
+# Waffle's Woodland Adventure — 2.1
+Standalone browser RPG. No accounts or build tools required.
+For an existing GitHub Pages installation, replace index.html and game.js with this version. For a fresh deployment, upload all files to the root of the repository, then enable Pages from main / root.
+After deployment, refresh the game (Ctrl+F5 on Windows).
+Click Music on/off for an original instrumental adventure score, or Sound on/off for forest ambience and bird calls. Browser audio starts only when you press a button. Enabled audio buttons turn gold.
+WASD/arrows to walk; Shift to run; Space to jump; E to interact; M for map.
+Overhead mode is the optimized default; 3D is experimental.
