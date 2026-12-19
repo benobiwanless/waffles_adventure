@@ -1,9 +1,5 @@
-# Waffle's Woodland Adventure — 2.2
-Standalone browser RPG. No accounts or build tools required.
-For an existing GitHub Pages installation, replace index.html and game.js with this version. For a fresh deployment, upload all files to the root of the repository, then enable Pages from main / root.
-After deployment, refresh the game (Ctrl+F5 on Windows).
-Click Music on/off for an original instrumental adventure score, or Sound on/off for forest ambience, bird calls and footsteps. Browser audio starts only when you press a button. Enabled audio buttons turn gold.
-WASD/arrows to walk; Shift to run; Space to jump; E to interact; M for map.
-Overhead mode is the optimized default; 3D is experimental.
-
-Waffle now leaves small footprints that fade after a few seconds.
+# Waffle's Woodland Adventure — 2.4
+Upload all files to GitHub Pages for a new installation. On an existing installation replace index.html and game.js and ADD woodland-adventure.mp3. Keep all files together in the root directory. After deployment press Ctrl+F5.
+Music plays an original orchestral woodland soundtrack. Sound controls forest ambience; Steps independently controls leaf-crunch walk/run/landing sounds. Turning Steps on plays two samples. Footsteps default to enabled once you click any audio control. Footprints fade naturally.
+WASD or arrows: walk. Shift: run. Space: jump. E: interact. M: map.
+Overhead is the optimized default; 3D is experimental.

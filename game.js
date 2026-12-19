@@ -95,14 +95,33 @@ atlas('waffle-walk-relaxed.webp',4,1,a=>walkFrames.side=a,[0,.25,.5,.75,1],[0,1]
 atlas('waffle-walk-back.webp',4,1,a=>walkFrames.back=a,[0,.25,.5,.75,1],[0,1]);
 const runControl=document.getElementById('runToggle');document.getElementById('jumpBtn')?.addEventListener('click',jump);document.getElementById('view-mode')?.addEventListener('click',()=>{cycleView()});runControl?.addEventListener('click',()=>{runToggle=!runToggle;runControl.textContent=runToggle?'Run on':'Run';runControl.setAttribute('aria-pressed',String(runToggle))});
 // Short, varied woodland footfalls and small, temporary three-toed prints.
-const footprints=[],stepBuffers={dirt:[],grass:[]};let stepSide=1,stepsEnabled=true,stepsBusy=false;const stepsBtn=$('steps');
+const footprints=[],stepBuffers={dirt:[],grass:[]},previousStep={dirt:-1,grass:-1};let stepSide=1,stepsEnabled=true,stepsBusy=false;const stepsBtn=$('steps');
+// Granular leaf-litter foley: irregular broadband crackles and a brushing tail.
+// No pitched oscillator, bass strike, or rhythmic drum-like impulse.
 function stepBuffer(surface){
- const list=stepBuffers[surface];if(list.length<4){let duration=surface==='grass'?.21:.17,n=Math.floor(audio.sampleRate*duration),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0),low=0,mid=0,peak=0;
- for(let i=0;i<n;i++){let t=i/audio.sampleRate,q=i/n,noise=Math.random()*2-1;low=.90*low+.10*noise;mid=.60*mid+.40*noise;let attack=Math.min(1,t/.006),env=attack*Math.pow(1-q,1.8),thud=(.68*Math.sin(2*Math.PI*(165*t-230*t*t))+.25*Math.sin(2*Math.PI*(300*t-410*t*t)))*Math.exp(-t*18);let crunch=(surface==='grass'?.52:.31)*(mid-low)*(.68+.32*Math.cos(t*210));d[i]=(thud+low*.45+crunch)*env;peak=Math.max(peak,Math.abs(d[i]))}
- for(let i=0;i<n;i++)d[i]*=.89/Math.max(peak,.01);list.push(buf)}return list[Math.floor(Math.random()*list.length)]}
+ const list=stepBuffers[surface],leaf=surface==='grass',sr=audio.sampleRate;
+ if(list.length<8){
+  const duration=.175+Math.random()*.045+(leaf?.035:0),n=Math.floor(sr*duration),buf=audio.createBuffer(1,n,sr),d=buf.getChannelData(0);
+  let fine=0,slow=0,body=0,peak=0;
+  // Dozens of tiny, aperiodic leaf fractures of different widths and loudness.
+  const grains=Array.from({length:leaf?27:18},(_,i)=>{let u=Math.random(),start=.008+Math.pow(u,1.7)*(duration-.035),length=.003+Math.random()*.021;return {start,length,level:.27+Math.random()*.75}}).sort((a,b)=>a.start-b.start);
+  for(let i=0;i<n;i++){
+    let t=i/sr,q=t/duration,white=Math.random()*2-1;
+    fine+=.32*(white-fine);slow+=.035*(white-slow);body+=.12*(white-body);
+    let crisp=fine-slow,mid=body-slow,surfaceNoise=leaf?.70:.48;
+    let press=Math.min(1,t/.023)*Math.pow(Math.max(0,1-q),1.55);
+    let rustle=(crisp*.8+mid*.55)*surfaceNoise*press*(.7+.3*Math.random());
+    let crack=0;for(const a of grains){let x=(t-a.start)/a.length;if(x>=0&&x<1)crack+=a.level*Math.min(1,x*9)*Math.exp(-x*4.8)}
+    // Fine, dry foliage crackle, with a gentle scraping release as the foot lifts.
+    let release=Math.max(0,1-Math.abs(q-.70)/.28)*.10;
+    d[i]=Math.tanh(rustle+crisp*crack*.92+mid*release);peak=Math.max(peak,Math.abs(d[i]))
+  }
+  for(let i=0;i<n;i++)d[i]*=.83/Math.max(peak,.01);list.push(buf)
+ }
+ let idx=list.length===1?0:Math.floor(Math.random()*list.length);if(idx===previousStep[surface]&&list.length>1)idx=(idx+1)%list.length;previousStep[surface]=idx;return list[idx]}
 function playFootfall(surface,landing=false,when=0){
  if(!stepsEnabled||!audio||audio.state!=='running')return;
- const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();src.buffer=stepBuffer(surface);src.playbackRate.value=.94+Math.random()*.12;filter.type='lowpass';filter.frequency.value=surface==='grass'?3400:2400;gain.gain.value=landing?.88:.80;src.connect(filter).connect(gain).connect(audio.destination);src.start(audio.currentTime+when)}
+ const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();src.buffer=stepBuffer(surface);src.playbackRate.value=.94+Math.random()*.12;filter.type='lowpass';filter.frequency.value=surface==='grass'?6700:5000;gain.gain.value=landing?.89:.76;src.connect(filter).connect(gain).connect(audio.destination);src.start(audio.currentTime+when)}
 stepsBtn.onclick=async()=>{if(stepsBusy)return;if(audio?.state==='running'&&stepsEnabled){stepsEnabled=false;audioLabel(stepsBtn,'Steps',false);return}stepsBusy=true;try{stepsEnabled=true;await unlockAudio();audioLabel(stepsBtn,'Steps',true);playFootfall('dirt');playFootfall('grass',false,.30)}catch{stepsBtn.textContent='Steps retry';stepsBtn.setAttribute('aria-pressed','false')}finally{stepsBusy=false}};
 function footstep(landing=false){
  let surface=pathDist(p.x,p.y)<48?'dirt':'grass';stepSide*=-1;
