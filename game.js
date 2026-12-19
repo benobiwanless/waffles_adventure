@@ -6,7 +6,7 @@ function resize(){dpr=Math.min(devicePixelRatio||1,mobileQuery.matches?1.05:1.25
 let viewMode='map',renderer3d=null,yaw=0,lookPitch=0,jumpY=0,jumpV=0,terrainVersion=0;
 
 function changeView(mode){releaseJoystick();viewMode=mode;try{localStorage.setItem('waffle-view',mode)}catch{}let v=document.getElementById('view3d');if(v)v.style.display=mode!=='map'?'block':'none';let bt=document.getElementById('view-mode');if(bt)bt.textContent=mode==='first'?'Third-person':mode==='third'?'Overhead map':'3D (beta)';document.body.classList.toggle('perspective',mode!=='map');document.body.classList.toggle('first-person',mode==='first');if(mode==='map'&&document.pointerLockElement)document.exitPointerLock?.();target=null;keys.clear();}
-let loading3d=false;function cycleView(){if(viewMode!=='map'){changeView(viewMode==='first'?'third':'map');return}if(renderer3d?.available){changeView('first');return}if(loading3d)return;loading3d=true;const btn=document.getElementById('view-mode');btn.textContent='Loading 3D…';let sc=document.createElement('script');sc.src='world3d.js?v=4';sc.onload=()=>{loading3d=false;if(renderer3d?.available)changeView('first');else{btn.textContent='3D (beta)';notice('3D is unavailable on this device.')}};sc.onerror=()=>{loading3d=false;btn.textContent='3D (beta)';notice('3D could not load. Enjoy overhead view.')};document.head.appendChild(sc)}
+let loading3d=false;function cycleView(){if(viewMode!=='map'){changeView(viewMode==='first'?'third':'map');return}if(renderer3d?.available){changeView('first');return}if(loading3d)return;loading3d=true;const btn=document.getElementById('view-mode');btn.textContent='Loading 3D…';let sc=document.createElement('script');sc.src='world3d.js?v=5';sc.onload=()=>{loading3d=false;if(renderer3d?.available)changeView('first');else{btn.textContent='3D (beta)';notice('3D is unavailable on this device.')}};sc.onerror=()=>{loading3d=false;btn.textContent='3D (beta)';notice('3D could not load. Enjoy overhead view.')};document.head.appendChild(sc)}
 function turnCamera(delta){yaw+=delta;while(yaw>Math.PI)yaw-=Math.PI*2;while(yaw<-Math.PI)yaw+=Math.PI*2}
 function jump(){if(jumpY<=0&&!modal&&!mapOpen&&!settingsOpen){jumpV=228;jumpY=.01}}
 let seed=235;function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;}function rr(a,b){return a+(b-a)*rand();}function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
@@ -106,7 +106,7 @@ for(const a of items){
 const itemIndex=makeIndex(items),rockIndex=makeIndex(rocks),regionTotals=regions.map(r=>items.filter(a=>a.region===r.id).length);
 let p={x:450,y:1320,dir:2};let state={phase:0,xp:0,berries:0,stones:0,acorns:0,got:[]};try{const v=JSON.parse(localStorage.getItem('waffle-v2'));if(v&&v.state&&v.p){state=v.state;p=v.p;}}catch{}
 if(!safe(p.x,p.y)){const original={x:p.x,y:p.y};let moved=false;for(let rad=35;rad<1300&&!moved;rad+=35)for(let j=0;j<24&&!moved;j++){let x=original.x+Math.cos(j*Math.PI/12)*rad,y=original.y+Math.sin(j*Math.PI/12)*rad;if(safe(x,y)){p.x=x;p.y=y;moved=true}}if(!moved){p.x=450;p.y=1320}}
-state.seen??=[];state.regions??=[0];state.chests??=0;state.relics??=0;state.relicRegions??=[];const gotSet=new Set(state.got);const regionFound=Array(25).fill(0);for(const a of items)if(gotSet.has(a.id))regionFound[a.region]++;
+state.health=clamp(Number.isFinite(state.health)?state.health:100,1,100);state.defeatedPatrols??=[];state.seen??=[];state.regions??=[0];state.chests??=0;state.relics??=0;state.relicRegions??=[];const gotSet=new Set(state.got);const regionFound=Array(25).fill(0);for(const a of items)if(gotSet.has(a.id))regionFound[a.region]++;
 p.facing=Number.isFinite(p.facing)?p.facing:([0,Math.PI/2,Math.PI,-Math.PI/2][p.dir]||0);yaw=(p.x<600&&p.y>1050)?0.91:(p.x<220||p.x>W-220||p.y<220||p.y>H-220)?Math.atan2(W/2-p.x,-(H/2-p.y)):p.facing;lookPitch=-.12;
 function save(){try{localStorage.setItem('waffle-v2',JSON.stringify({state,p}));}catch{}}
 const sprite=new Image();let frames=[];sprite.onload=()=>{const sh=sprite.naturalHeight, cuts=[0,475/1774,910/1774,1270/1774,1];for(let i=0;i<4;i++){let sx=Math.round(cuts[i]*sprite.naturalWidth),sw=Math.round(cuts[i+1]*sprite.naturalWidth)-sx;let a=document.createElement('canvas');a.width=sw;a.height=sh;let ctx=a.getContext('2d');ctx.drawImage(sprite,sx,0,sw,sh,0,0,sw,sh);let d=ctx.getImageData(0,0,sw,sh).data,l=sw,r=0,t=sh,b=0;for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){if(d[(y*sw+x)*4+3]>80){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}}if(l>r||t>b){l=0;r=sw-1;t=0;b=sh-1}let f=document.createElement('canvas');f.width=r-l+1;f.height=b-t+1;f.getContext('2d').drawImage(a,l,t,f.width,f.height,0,0,f.width,f.height);frames.push(f);}let face=document.createElement('canvas');face.width=160;face.height=160;let f=frames[0],size=Math.min(f.width,f.height*.55);face.getContext('2d').drawImage(f,(f.width-size)/2,0,size,size,0,0,160,160);let el=document.querySelector('.portrait');el.style.backgroundImage='url('+face.toDataURL()+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center';};sprite.src='waffle-v3.png';
@@ -212,7 +212,7 @@ function footstep(landing=false){
  playFootfall(surface,landing)}
 function drawFootprints(t){while(footprints.length&&t-footprints[0].at>5.5)footprints.shift();for(const f of footprints){let age=t-f.at;if(f.x<camX-20||f.x>camX+vw/zoom+20||f.y<camY-20||f.y>camY+vh/zoom+20)continue;let alpha=(f.surface==='dirt'?.38:.23)*Math.max(0,1-age/5.5);g.save();g.translate(f.x,f.y);g.rotate(f.angle);g.scale(1,.78);g.fillStyle=f.surface==='dirt'?'rgba(80,60,37,'+alpha+')':'rgba(24,46,29,'+alpha+')';g.beginPath();g.ellipse(0,2,7,9,0,0,Math.PI*2);g.fill();for(let j=-1;j<=1;j++){g.beginPath();g.ellipse(j*5,-7+Math.abs(j)*1.5,2.8,3,0,0,Math.PI*2);g.fill()}g.restore()}}
 function drawPlayer(t,moving){if(moving&&pathDist(p.x,p.y)<45){for(let i=0;i<3;i++){let q=(t*5+i*.33)%1,sign=p.dir===1?-1:p.dir===3?1:0;ellipse(p.x+sign*q*17+(i-1)*3,p.y+q*4,3+q*5,2+q*3,'rgba(221,199,150,'+(1-q)*.16+')')}}softShadow(p.x+7,p.y+1,27,9,.56);if(frames.length){let h=96,idx=p.dir===0?3:p.dir===1||p.dir===3?2:0,anim=p.dir===0?walkFrames.back:p.dir===2?walkFrames.front:walkFrames.side,phase=Math.floor(gait*4)%4,animated=moving&&anim.length===4&&anim.every(Boolean),f=animated?anim[phase]:frames[idx],scale=animated?h/Math.max(...anim.map(q=>q.height)):h/f.height,w=f.width*scale,fh=f.height*scale;g.save();g.translate(p.x,p.y-jumpY*.8);if(p.dir===3||(p.dir===2&&animated&&phase===2))g.scale(-1,1);if(!moving){let breath=Math.sin(t*2.1)*.009;g.scale(1-breath*.4,1+breath)}else if(!animated)g.rotate(Math.sin(gait*6.28)*.035);g.drawImage(f,-w/2,-fh+3,w,fh);g.restore()}else{g.font='55px system-ui';g.textAlign='center';g.fillText('🐻',p.x,p.y-10)}}
-function hud(){const titles=['A morning gathering','A wise friend','The lost glowstones','Return to Old Oak','Homeward bound','The Great Treasure Hunt'];const msgs=['Find 5 wild berries along the woodland trails.','Take your berries to Old Oak in the northeast clearing.','Find 3 magical glowstones hidden around the woods.','Bring all 3 glowstones back to Old Oak.','Return to Waffle’s cabin and rest by the campfire.','Explore all 25 regions, find hidden chests and collect one ancient relic in each region.'];$('questTitle').textContent=titles[state.phase];$('questText').textContent=msgs[state.phase];$('questBar').style.width=(state.phase===0?Math.min(100,state.berries/5*100):state.phase===2?Math.min(100,state.stones/3*100):state.phase===5?100*gotSet.size/items.length:35)+'%';$('berries').textContent=state.berries;$('stones').textContent=state.stones;$('acorns').textContent=state.acorns;$('level').textContent='Level '+(1+Math.floor(state.xp/100));$('xpText').textContent=state.xp+' XP';$('xp').style.width=state.xp%100+'%';$('menuLevel').textContent=$('level').textContent+' · '+state.xp+' XP';$('menuQuestTitle').textContent=titles[state.phase];$('menuQuestText').textContent=msgs[state.phase];$('menuInventory').textContent='🫐 '+state.berries+' · 💎 '+state.stones+' · 🌰 '+state.acorns+' · Chests '+state.chests+' · Relics '+state.relics;$('treasureCount').textContent=gotSet.size+' / '+items.length+' treasures · '+state.relics+'/25 relics';$('menuTreasureCount').textContent=gotSet.size+' / '+items.length+' treasures · '+state.regions.length+'/25 regions';}
+function hud(){const titles=['A morning gathering','A wise friend','The lost glowstones','Return to Old Oak','Homeward bound','The Great Treasure Hunt'];const msgs=['Find 5 wild berries along the woodland trails.','Take your berries to Old Oak in the northeast clearing.','Find 3 magical glowstones hidden around the woods.','Bring all 3 glowstones back to Old Oak.','Return to Waffle’s cabin and rest by the campfire.','Explore all 25 regions, find hidden chests and collect one ancient relic in each region.'];$('questTitle').textContent=titles[state.phase];$('questText').textContent=msgs[state.phase];$('questBar').style.width=(state.phase===0?Math.min(100,state.berries/5*100):state.phase===2?Math.min(100,state.stones/3*100):state.phase===5?100*gotSet.size/items.length:35)+'%';$('berries').textContent=state.berries;$('stones').textContent=state.stones;$('acorns').textContent=state.acorns;$('level').textContent='Level '+(1+Math.floor(state.xp/100));$('xpText').textContent=state.xp+' XP';$('xp').style.width=state.xp%100+'%';$('menuLevel').textContent=$('level').textContent+' · '+state.xp+' XP';$('menuQuestTitle').textContent=titles[state.phase];$('menuQuestText').textContent=msgs[state.phase];$('menuInventory').textContent='🫐 '+state.berries+' · 💎 '+state.stones+' · 🌰 '+state.acorns+' · Chests '+state.chests+' · Relics '+state.relics;$('treasureCount').textContent=gotSet.size+' / '+items.length+' treasures · '+state.relics+'/25 relics';$('menuTreasureCount').textContent=gotSet.size+' / '+items.length+' treasures · '+state.regions.length+'/25 regions';$('menuPatrolCount').textContent=state.defeatedPatrols.length+' / '+patrols.length+' patrols defeated';}
 let noticeTimer=0;function notice(s){$('notice').textContent=s;$('notice').classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),2500)}
 let modal=false,callback;function dialog(icon,title,body,cb){modal=true;releaseJoystick();target=null;$('dialogIcon').textContent=icon;$('dialogTitle').textContent=title;$('dialogText').textContent=body;$('dialog').style.display='block';callback=cb;$('dialogButton').focus()}
 $('dialogButton').onclick=()=>{modal=false;$('dialog').style.display='none';callback?.();hud();save()};
@@ -236,7 +236,7 @@ c.onpointerdown=e=>{if(!modal&&!settingsOpen&&!mapOpen&&!(mobileQuery.matches&&e
 $('restart').onclick=()=>{if(!confirm('Start over and erase this adventure’s progress?'))return;restartAdventure()};
 function restartAdventure(){
  if(settingsOpen)setSettings(false);if(mapOpen)toggleMap();modal=false;callback=null;$('dialog').style.display='none';
- state={phase:0,xp:0,berries:0,stones:0,acorns:0,got:[],seen:[],regions:[0],chests:0,relics:0,relicRegions:[]};gotSet.clear();regionFound.fill(0);
+ state={phase:0,xp:0,berries:0,stones:0,acorns:0,got:[],seen:[],regions:[0],chests:0,relics:0,relicRegions:[],health:100,defeatedPatrols:[]};defeatedPatrols.clear();for(const a of patrols)resetPatrol(a);attackCooldown=attackFlash=playerFlash=0;combatQuiet=10;gotSet.clear();regionFound.fill(0);
  p={x:450,y:1320,dir:2,facing:Math.PI};target=null;keys.clear();releaseJoystick();velocityX=velocityY=0;jumpY=jumpV=0;gait=0;lastStep=-1;footprints.length=0;cameraReady=false;yaw=.91;lookPitch=-.12;area='';changeView('map');
  try{localStorage.removeItem('waffle-v2')}catch{}hud();save();minimap();notice('New adventure — Level 1');
 }
@@ -264,6 +264,75 @@ function worldMap(){let ct=$('fullMap').getContext('2d'),w=960,h=672;
 $('fullMap').addEventListener('click',e=>{if(mapRegion>=0)return;let b=$('fullMap').getBoundingClientRect();mapRegion=clamp(Math.floor((e.clientY-b.top)/b.height*5),0,4)*5+clamp(Math.floor((e.clientX-b.left)/b.width*5),0,4);worldMap()});$('mapBack').onclick=()=>{mapRegion=-1;worldMap()};
 function toggleMap(){if(settingsOpen)setSettings(false);releaseJoystick();mapOpen=!mapOpen;mapRegion=-1;$('mapOverlay').hidden=!mapOpen;target=null;keys.clear();if(mapOpen)worldMap()}
 $('mapBtn').onclick=toggleMap;$('closeMap').onclick=toggleMap;mini.onclick=toggleMap;addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&!e.repeat)toggleMap();if(e.key==='Escape'&&mapOpen)toggleMap()});
+// Original ivory-and-teal woodland patrols. Only nearby opponents are simulated.
+const PATROL_HP=100,PLAYER_REACH=118,ENEMY_REACH=76;
+const patrolSprite=new Image();let patrolArtReady=false;
+patrolSprite.onload=()=>{patrolArtReady=true};patrolSprite.src='patrol-guard.webp';
+// An offline fallback sprite, also usable by the experimental 3D renderer.
+const patrolFallback=document.createElement('canvas');patrolFallback.width=96;patrolFallback.height=144;
+{const q=patrolFallback.getContext('2d');const box=(x,y,w,h,fill)=>{q.fillStyle=fill;q.fillRect(x,y,w,h)};
+ box(34,85,12,51,'#313936');box(50,85,12,51,'#313936');box(30,105,19,29,'#d8d7b9');box(49,105,19,29,'#d8d7b9');box(26,130,23,13,'#525b56');box(49,130,23,13,'#525b56');
+ box(21,45,15,49,'#d5d5bb');box(60,45,15,49,'#d5d5bb');box(24,48,13,9,'#397a79');box(59,48,13,9,'#397a79');box(30,43,36,55,'#b9c2b6');box(34,49,29,31,'#e7e6cc');box(38,61,21,5,'#397a79');box(30,85,36,10,'#4f5f56');
+ q.fillStyle='#c9cbb4';q.beginPath();q.ellipse(48,26,24,24,0,0,Math.PI*2);q.fill();box(26,22,44,11,'#303e42');box(29,25,38,5,'#f7bb59');box(35,37,26,6,'#6e8179');box(71,78,7,37,'#364b43');box(72,91,5,19,'#78ecd9');}
+function patrolImage(){return patrolArtReady?patrolSprite:patrolFallback}
+const patrols=[];
+for(const r of regions){
+ const options=paths.flat().filter(a=>regionId(a[0],a[1])===r.id&&a[0]>r.x+200&&a[0]<r.x+REGION_W-200&&a[1]>r.y+200&&a[1]<r.y+REGION_H-200&&Math.hypot(a[0]-camp.x,a[1]-camp.y)>500&&Math.hypot(a[0]-owl.x,a[1]-owl.y)>260&&safe(a[0],a[1]));
+ for(let i=0;i<(r.id===0?1:2);i++){
+  const candidates=options.filter(a=>!patrols.some(b=>Math.hypot(b.homeX-a[0],b.homeY-a[1])<650));if(!candidates.length)continue;
+  const a=r.id===0?candidates.reduce((best,v)=>Math.hypot(v[0]-910,v[1]-1070)<Math.hypot(best[0]-910,best[1]-1070)?v:best):candidates[(r.id*73+i*137)%candidates.length];
+  patrols.push({id:r.id*2+i,x:a[0],y:a[1],homeX:a[0],homeY:a[1],hp:PATROL_HP,wind:0,cool:0,flash:0,walking:false,face:false,age:0});
+ }
+}
+const defeatedPatrols=new Set(state.defeatedPatrols);let attackCooldown=0,attackFlash=0,playerFlash=0,combatQuiet=10,combatHint='';
+function nearbyPatrol(radius=300){let best=null,d=radius;for(const a of patrols){if(defeatedPatrols.has(a.id))continue;let n=dist(p,a);if(n<d){d=n;best=a}}return best}
+function resetPatrol(a){a.x=a.homeX;a.y=a.homeY;a.hp=PATROL_HP;a.wind=a.cool=a.flash=a.age=0;a.walking=false}
+function combatUI(){
+ const a=nearbyPatrol(280),show=!!a&&!modal&&!mapOpen&&!settingsOpen;
+ $('attackBtn').hidden=!show;$('combatHud').hidden=modal||mapOpen||settingsOpen||(!a&&state.health>=100);
+ $('healthBar').style.width=state.health+'%';$('healthText').textContent=Math.ceil(state.health)+' / 100';
+ $('enemyStatus').textContent=a?(a.wind>0?'Patrol is winding up!':'Space patrol · '+a.hp+' HP'):'Recovering health';
+ if(show){$('attackBtn').textContent=mobileQuery.matches?'Attack':'F · Attack';$('attackBtn').classList.toggle('ready',dist(p,a)<=PLAYER_REACH)}
+}
+function strike(){
+ if(modal||mapOpen||settingsOpen||attackCooldown>0)return;
+ const a=nearbyPatrol(PLAYER_REACH);if(!a){if(nearbyPatrol(280))notice('Move a little closer to attack');return}
+ attackCooldown=.48;attackFlash=.26;combatQuiet=0;a.hp=Math.max(0,a.hp-34);a.flash=.24;a.wind=0;a.cool=Math.max(a.cool,.6);
+ p.facing=Math.atan2(a.x-p.x,-(a.y-p.y));p.dir=Math.abs(a.x-p.x)>Math.abs(a.y-p.y)?(a.x>p.x?1:3):(a.y<p.y?0:2);
+ combatSound(false);if(!a.hp){defeatedPatrols.add(a.id);state.defeatedPatrols.push(a.id);state.xp+=75;pickupSound('chest');notice('Patrol defeated! +75 XP');hud();save()}combatUI();
+}
+function combatSound(hurt){if(!audio||audio.state!=='running'||!(soundOn||stepsEnabled))return;const t=audio.currentTime,o=audio.createOscillator(),gain=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(hurt?145:360,t);o.frequency.exponentialRampToValueAtTime(hurt?68:105,t+.14);gain.gain.setValueAtTime(.075,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(gain).connect(audio.destination);o.start(t);o.stop(t+.2)}
+function hurtPlayer(){
+ playerFlash=.38;combatQuiet=0;state.health=Math.max(0,state.health-12);combatSound(true);
+ if(state.health<=0){p.x=450;p.y=1320;p.dir=2;state.health=100;target=null;keys.clear();releaseJoystick();velocityX=velocityY=0;cameraReady=false;for(const a of patrols)if(!defeatedPatrols.has(a.id))resetPatrol(a);notice('Waffle escaped to his cabin. Treasures and XP kept!');}
+ save();
+}
+function updateCombat(dt){
+ if(modal||mapOpen||settingsOpen){combatUI();return}
+ attackCooldown=Math.max(0,attackCooldown-dt);attackFlash=Math.max(0,attackFlash-dt);playerFlash=Math.max(0,playerFlash-dt);combatQuiet+=dt;
+ const sanctuary=dist(p,camp)<230||dist(p,owl)<140;
+ for(const a of patrols){
+  if(defeatedPatrols.has(a.id))continue;const d=dist(p,a);if(d>850){if(Math.hypot(a.x-a.homeX,a.y-a.homeY)>6)resetPatrol(a);continue}
+  a.age+=dt;a.flash=Math.max(0,a.flash-dt);a.cool=Math.max(0,a.cool-dt);a.walking=false;
+  const aggro=!sanctuary&&d<260&&Math.hypot(a.x-a.homeX,a.y-a.homeY)<360;
+  if(a.wind>0){a.wind-=dt;if(a.wind<=0){a.wind=0;a.cool=1.1;if(!sanctuary&&dist(p,a)<ENEMY_REACH+12)hurtPlayer()}continue}
+  if(aggro&&d<ENEMY_REACH){if(a.cool<=0)a.wind=.72;continue}
+  let tx=aggro?p.x:a.homeX+Math.sin(a.age*.46+a.id)*85,ty=aggro?p.y:a.homeY+Math.cos(a.age*.46+a.id)*80;
+  let vx=tx-a.x,vy=ty-a.y,dd=Math.hypot(vx,vy);if(dd>7){const step=Math.min(dd,(aggro?135:48)*dt),nx=a.x+vx/dd*step,ny=a.y+vy/dd*step;if(safe(nx,a.y))a.x=nx;if(safe(a.x,ny))a.y=ny;a.walking=true;a.face=vx<0}
+ }
+ if(sanctuary||combatQuiet>8&&!nearbyPatrol(280)){let old=state.health;state.health=Math.min(100,state.health+dt*(sanctuary?30:6));if(old<100&&state.health===100)save()}
+ combatUI();
+}
+function drawPatrol(a,t){softShadow(a.x,a.y,34,11,.54);
+ if(a.wind>0){g.strokeStyle='#f7a45b';g.lineWidth=3;g.beginPath();g.ellipse(a.x,a.y,38+Math.sin(t*18)*3,15,0,0,7);g.stroke()}
+ let bob=a.walking?Math.sin(t*11+a.id)*2.4:0;prop(patrolImage(),a.x,a.y+bob,127,a.face,a.flash>0?.64:1);
+ if(dist(p,a)<280||a.hp<PATROL_HP){g.fillStyle='#15251fdb';g.fillRect(a.x-29,a.y-143,58,7);g.fillStyle=a.wind>0?'#ffae5f':'#c98c73';g.fillRect(a.x-28,a.y-142,56*a.hp/PATROL_HP,5)}
+}
+function drawCombatFX(){if(attackFlash>0){g.save();g.globalAlpha=attackFlash/.26;g.strokeStyle='#ffd996';g.lineWidth=5;g.beginPath();g.ellipse(p.x,p.y-32,66,30,0,0,Math.PI*2);g.stroke();g.restore()}if(playerFlash>0){g.fillStyle='rgba(250,80,45,.15)';g.fillRect(camX,camY,vw/zoom,vh/zoom)}}
+$('attackBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();strike()});
+$('attackBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();strike()}});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.repeat){e.preventDefault();strike()}});
+
 let time=0,last=performance.now(),lastSave=0,lastMap=0,area='';hud();changeView('map');function frame(now){let dt=Math.min(.06,(now-last)/1000);last=now;time+=dt;let dx=0,dy=0;if(!modal&&!mapOpen&&!settingsOpen){if(viewMode!=='map'){turnCamera(((keys.has('turnRight')?1:0)-(keys.has('turnLeft')?1:0))*dt*1.6)}dx=(keys.has('right')?1:0)-(keys.has('left')?1:0);dy=(keys.has('down')?1:0)-(keys.has('up')?1:0);if(joyPointer!==null){dx=joyX;dy=joyY}if(viewMode!=='map'&&(dx||dy)){let rx=dx,ry=dy;dx=rx*Math.cos(yaw)-ry*Math.sin(yaw);dy=rx*Math.sin(yaw)+ry*Math.cos(yaw)}if(target&&!dx&&!dy){let d=dist(p,target);if(d<8)target=null;else{dx=(target.x-p.x)/d;dy=(target.y-p.y)/d}}}
 // Analog joystick: small deflections creep, mid-range walks, full deflection runs.
 const WALK_SPEED=205,RUN_SPEED=335;
@@ -273,6 +342,7 @@ let desiredX=requested?dx/requested*speed:0,desiredY=requested?dy/requested*spee
 let oldX=p.x,oldY=p.y,vx=velocityX*dt,vy=velocityY*dt;if(Math.abs(vx)>.01&&safe(p.x+vx,p.y))p.x+=vx;else if(Math.abs(vx)>.01)velocityX=0;if(Math.abs(vy)>.01&&safe(p.x,p.y+vy))p.y+=vy;else if(Math.abs(vy)>.01)velocityY=0;
 let moved=Math.hypot(p.x-oldX,p.y-oldY),moving=moved>.12;if(moving){p.facing=Math.atan2(p.x-oldX,-(p.y-oldY));if(requested)p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy<0?0:2);let runBlend=joystickActive?clamp((moved/Math.max(dt,.001)-WALK_SPEED)/(RUN_SPEED-WALK_SPEED),0,1):(keys.has('run')?1:0);gait+=moved/(106+22*runBlend);let step=Math.floor(gait*2);if(step!==lastStep){if(lastStep>=0&&jumpY<=0&&jumpV<=0)footstep();lastStep=step}}else if(target&&requested&&Math.abs(vx)+Math.abs(vy)>.3){target=null;velocityX=velocityY=0;}if(jumpY>0||jumpV>0){jumpY+=jumpV*dt;jumpV-=600*dt;if(jumpY<0){jumpY=0;jumpV=0;footstep(true)}}
 
+updateCombat(dt);
 const rId=regionId(p.x,p.y);if(!state.regions.includes(rId)){state.regions.push(rId);state.xp+=50;notice('New region: '+regions[rId].name+' · 50 XP');hud();save()}
 for(const a of nearby(itemIndex,p.x-50,p.y-50,p.x+50,p.y+50)){if(gotSet.has(a.id)||dist(p,a)>45)continue;if(a.type==='stone'&&a.id<35&&state.phase<2)continue;gotSet.add(a.id);state.got.push(a.id);regionFound[a.region]++;pickupSound(a.type);let amount=a.type==='relic'?250:a.type==='chest'?100:a.type==='stone'?30:15;state.xp+=amount;
  if(a.type==='relic'){state.relics++;state.relicRegions.push(a.region);notice('Ancient relic found! '+state.relics+'/25 · +250 XP')}
@@ -285,7 +355,7 @@ let goalX=clamp(p.x-vw/zoom/2+velocityX*.10,0,Math.max(0,W-vw/zoom)),goalY=clamp
 g.setTransform(dpr*zoom,0,0,dpr*zoom,-camX*dpr*zoom,-camY*dpr*zoom);g.fillStyle='#304b35';g.fillRect(camX,camY,vw/zoom,vh/zoom);visibleTerrain();drawFootprints(time);for(const pond of ponds)if(pond.x+pond.rx>camX&&pond.x-pond.rx<camX+vw/zoom&&pond.y+pond.ry>camY&&pond.y-pond.ry<camY+vh/zoom)pondRipples(time,pond);atmosphere(time);
 for(const a of nearby(rockIndex,camX-100,camY-100,camX+vw/zoom+100,camY+vh/zoom+100))rock(a);
 let visibleTrees=nearby(treeIndex,camX-180,camY-80,camX+vw/zoom+180,camY+vh/zoom+340);for(const a of visibleTrees){softShadow(a.x+35*a.s,a.y+8,85*a.s,21*a.s,.32)}let draw=visibleTrees.map(a=>({y:treeOccludes(a)?p.y-.5:a.y,fn:()=>tree(a)}));for(const a of nearby(fernIndex,camX-60,camY-20,camX+vw/zoom+60,camY+vh/zoom+75))draw.push({y:a.y,fn:()=>prop(art.props[4],a.x,a.y,a.h,a.flip)});draw.push({y:camp.y-38,fn:cabin},{y:camp.y+5,fn:()=>campfire(time)},{y:owl.y,fn:drawOwl},{y:p.y,fn:()=>drawPlayer(time,moving)});
-for(const [i,a] of landmarks.entries())if(a.x>camX-350&&a.x<camX+vw/zoom+350&&a.y>camY-100&&a.y<camY+vh/zoom+400)draw.push({y:a.y,fn:()=>{softShadow(a.x,a.y,100,25,.4);prop(art.landmarks[a.art??i],a.x,a.y,a.h);g.font='bold 18px Georgia';g.fillStyle='#fff0bb';g.textAlign='center';g.fillText(a.name,a.x,a.y-a.h-8)}});wildlife(time,draw);for(const a of nearby(itemIndex,camX-100,camY-100,camX+vw/zoom+100,camY+vh/zoom+100))if(!gotSet.has(a.id)&&(a.type!=='stone'||a.id>=35||state.phase>=2))draw.push({y:a.y,fn:()=>item(a,time)});draw.sort((a,b)=>a.y-b.y);for(const a of draw)a.fn();
+for(const [i,a] of landmarks.entries())if(a.x>camX-350&&a.x<camX+vw/zoom+350&&a.y>camY-100&&a.y<camY+vh/zoom+400)draw.push({y:a.y,fn:()=>{softShadow(a.x,a.y,100,25,.4);prop(art.landmarks[a.art??i],a.x,a.y,a.h);g.font='bold 18px Georgia';g.fillStyle='#fff0bb';g.textAlign='center';g.fillText(a.name,a.x,a.y-a.h-8)}});for(const a of patrols)if(!defeatedPatrols.has(a.id)&&a.x>camX-80&&a.x<camX+vw/zoom+80&&a.y>camY-80&&a.y<camY+vh/zoom+150)draw.push({y:a.y,fn:()=>drawPatrol(a,time)});wildlife(time,draw);for(const a of nearby(itemIndex,camX-100,camY-100,camX+vw/zoom+100,camY+vh/zoom+100))if(!gotSet.has(a.id)&&(a.type!=='stone'||a.id>=35||state.phase>=2))draw.push({y:a.y,fn:()=>item(a,time)});draw.sort((a,b)=>a.y-b.y);for(const a of draw)a.fn();drawCombatFX();
 if(target){g.strokeStyle='#f6dc9c99';g.lineWidth=2;g.beginPath();g.ellipse(target.x,target.y,10+Math.sin(time*6)*3,6,0,0,7);g.stroke()}
 for(let i=0;i<32;i++){let x=(i*317.7+Math.sin(time*.42+i)*38)%W,y=(i*181.3+Math.cos(time*.6+i)*29)%H;ellipse(x,y-30,2.3,2.3,'rgba(250,243,153,'+(.35+.3*Math.sin(time*2+i))+')')}
 g.setTransform(dpr,0,0,dpr,0,0);let wash=g.createLinearGradient(0,0,vw,vh);wash.addColorStop(0,'#f6d78514');wash.addColorStop(.55,'#fff8c704');wash.addColorStop(1,'#1c362c20');g.fillStyle=wash;g.fillRect(0,0,vw,vh);if(now-lastMap>100){minimap();lastMap=now}if(now-lastSave>4000){save();lastSave=now}requestAnimationFrame(frame)}requestAnimationFrame(frame);

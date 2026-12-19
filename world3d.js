@@ -51,6 +51,7 @@ function render(time,dt,moving){
  for(const a of nearby(itemIndex,p.x-2300,p.y-2300,p.x+2300,p.y+2300)){if(gotSet.has(a.id)||(a.type==='stone'&&a.id<35&&state.phase<2)||!visible(a.x,a.y,55))continue;list.push({x:a.x,z:a.y,h:a.type==='acorn'?28:a.type==='berry'?45:42,im:art.objects[a.type==='berry'?1:a.type==='stone'||a.type==='relic'?2:3],alpha:1});if(a.type==='stone')list.push({x:a.x,z:a.y,h:34,im:ember,alpha:.7,lift:17})}
  for(let i=0;i<45;i++){let x=(i*317.71+Math.sin(time*.44+i)*32)%W,z=(i*183.77+Math.cos(time*.61+i)*29)%H;if(visible(x,z,12))list.push({x,z,h:8,im:ember,alpha:.37+.22*Math.sin(time*2+i),lift:35+12*Math.sin(time+i)})}
  if(viewMode==='third'&&frames.length){let a=chooseWaffle(moving);list.push({x:p.x,z:p.y,h:a.height,im:a.im,flip:a.flip,alpha:1,lift:jumpY});sh.push([p.x,p.y,27,22,.75])}
+ for(const a of patrols)if(!defeatedPatrols.has(a.id)&&visible(a.x,a.y,128)){list.push({x:a.x,z:a.y,h:127,im:patrolImage(),flip:a.face,alpha:a.flash>0?.65:1,lift:a.walking?Math.sin(time*11+a.id)*2.4:0});sh.push([a.x,a.y,32,24,.65])}
  // Flat physical ground shadows plus depth-sorted transparent 3D billboards.
  gl.depthMask(false);for(const a of sh)if(depth(a[0],a[1])>10)shadow(...a);
  list.sort((a,b)=>depth(b.x,b.z)-depth(a.x,a.z));for(const a of list)billboard(a.im,a.x,a.z,a.h,a.flip||false,a.alpha??1,a.lift||0,a.brightness??1);gl.depthMask(true);
