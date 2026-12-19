@@ -1,5 +1,5 @@
-# Waffle's Woodland Adventure — 2.4
-Upload all files to GitHub Pages for a new installation. On an existing installation replace index.html and game.js and ADD woodland-adventure.mp3. Keep all files together in the root directory. After deployment press Ctrl+F5.
-Music plays an original orchestral woodland soundtrack. Sound controls forest ambience; Steps independently controls leaf-crunch walk/run/landing sounds. Turning Steps on plays two samples. Footsteps default to enabled once you click any audio control. Footprints fade naturally.
-WASD or arrows: walk. Shift: run. Space: jump. E: interact. M: map.
-Overhead is the optimized default; 3D is experimental.
+# Waffle's Woodland Adventure — 2.5
+Existing GitHub Pages installation: replace index.html and game.js. New installation: upload all files to the repository root. Refresh after deployment.
+Phone and tablet: hold and drag the left thumb joystick to walk in any direction. Release to stop. Run and Jump are on the right; a context-sensitive interaction button appears near Old Oak and the camp. Open the hamburger menu to see the quest, inventory, music, sound, footsteps, map and settings. The menu pauses movement.
+Desktop: WASD or arrows to walk; Shift to run; Space to jump; E to interact; M for map. Overhead is the optimized default; 3D is experimental.
+Music, sound and leaf-crunch footsteps can be enabled independently after a user gesture. Progress is stored in the browser.

@@ -7,9 +7,67 @@
 .small-actions button{pointer-events:auto;cursor:pointer;touch-action:manipulation}
 .small-actions button[aria-pressed="true"]{background:#b9a05c;color:#192e23;border-color:#f3db91}
 @media(pointer:coarse),(max-width:760px){.small-actions #sound,.small-actions #steps{display:block;font-size:11px;padding:5px 7px}}
+
+/* Touch interface: keep the world largely unobstructed. */
+.mobile-menu-button,.mobile-menu-heading,.mobile-menu-details,#menuShade{display:none}
+.joystick{display:none}
+@media(pointer:coarse),(max-width:760px){
+  html,body{height:100%;height:100dvh;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+  .hud{padding:0;z-index:2}
+  .hud .brand,.hud .inventory,.hud .map,.keys{display:none!important}
+  .top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 9px);left:calc(env(safe-area-inset-left,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px)}
+  .right{width:100%;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+  .quest{padding:8px 12px;border-radius:11px;max-width:calc(100% - 60px);width:auto;min-width:0;background:#12291fba;box-shadow:0 3px 12px #0005;backdrop-filter:none;pointer-events:none}
+  .quest .label,.quest p{display:none}
+  .quest h2{font:600 13px/1.2 system-ui;margin:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .quest .progress{margin:6px 0 0;height:3px}
+  .mobile-menu-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:48px;height:48px;flex:0 0 48px;padding:10px;background:#1a3229c9;border-color:#e1cb8a99;border-radius:12px;pointer-events:auto;touch-action:manipulation;box-shadow:0 3px 12px #0005}
+  .mobile-menu-button span{display:block;width:22px;height:2px;background:#f4e4bc;border-radius:2px}
+  .bottom{position:absolute;inset:0;display:block;pointer-events:none}
+  .controls{display:block;position:absolute;inset:0;pointer-events:none!important}
+  .joystick{position:absolute;display:block;left:calc(env(safe-area-inset-left,0px) + 19px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:clamp(104px,28vw,138px);height:clamp(104px,28vw,138px);border:1.5px solid #e8d8b17a;border-radius:50%;background:#13292167;box-shadow:inset 0 0 18px #0006,0 3px 12px #0003;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+  .joystick:before{content:"";position:absolute;inset:31%;border:1px solid #e8d8b13d;border-radius:50%;pointer-events:none}
+  .joy-knob{position:absolute;top:50%;left:50%;width:46%;height:46%;border-radius:50%;border:1.5px solid #f0d99bba;background:radial-gradient(circle at 40% 30%,#cdb984b5,#52654dc9);box-shadow:0 2px 8px #0007;transform:translate(-50%,-50%);pointer-events:none}
+  .joystick.active{background:#132921a8;border-color:#f0d99bd9}
+  .mobile-acts{position:absolute;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 23px);display:flex;gap:8px;align-items:end;pointer-events:auto}
+  .mobile-acts button{display:block;width:56px;height:56px;margin:0;padding:4px;font:600 12px system-ui;border:1px solid #e0ce9d9c;border-radius:50%;background:#1c382bc4;touch-action:manipulation;box-shadow:0 3px 10px #0005}
+  #runToggle{width:48px;height:48px;font-size:11px}
+  #runToggle[aria-pressed="true"]{background:#bcaa74;color:#1b3329}
+  .prompt{left:auto;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:none;z-index:4;font:600 14px system-ui;max-width:180px;white-space:normal;min-height:45px;pointer-events:auto;touch-action:manipulation}
+  .notice{bottom:calc(env(safe-area-inset-bottom,0px) + 150px);font-size:12px;padding:8px 12px;z-index:3}
+  .area{top:17%;font-size:20px;max-width:80vw}
+  .vignette{box-shadow:inset 0 0 50px #12251955}
+  .small-actions{display:none!important;position:fixed;top:calc(env(safe-area-inset-top,0px) + 9px);right:calc(env(safe-area-inset-right,0px) + 10px);width:min(340px,calc(100vw - 20px));max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 18px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#172c23f5;border:1px solid #d9b9718a;box-shadow:0 12px 45px #06160ecc;border-radius:15px;padding:14px;z-index:30;pointer-events:auto!important;gap:8px}
+  .settings-open .hud{z-index:22}
+  .settings-open .small-actions{display:grid!important;grid-template-columns:1fr 1fr}
+  .settings-open .mobile-menu-button,.settings-open .controls,.settings-open .prompt{visibility:hidden}
+  #menuShade:not([hidden]){display:block;position:fixed;inset:0;background:#071a11a5;z-index:20;pointer-events:auto;touch-action:none}
+  .mobile-menu-heading{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1}
+  .mobile-menu-heading h2{font-size:23px;margin:0}
+  #closeSettings{width:44px;height:44px;padding:0;font-size:22px;touch-action:manipulation}
+  .mobile-menu-details{display:block;grid-column:1/-1;border-bottom:1px solid #e3c49045;padding:0 1px 11px;font:13px/1.4 system-ui;color:#eddfbb}
+  .mobile-menu-details h3{font:600 16px system-ui;color:#fff2cd;margin:8px 0 4px}
+  .mobile-menu-details p{margin:0 0 10px}
+  .menu-inventory{font:13px system-ui;color:#f7e6b8}
+  .small-actions .reset,.small-actions #restart,.small-actions #sound,.small-actions #music,.small-actions #steps,.small-actions #view-mode,.small-actions #mapBtn{display:block!important;font:600 13px system-ui;padding:12px 9px;min-height:48px;margin:0;border-radius:10px;touch-action:manipulation}
+  .small-actions button[aria-pressed="true"]{background:#b9a05c;color:#192e23}
+  .map-overlay{z-index:35;padding:8px}
+  .map-window{width:100%;padding:9px}
+  .map-window h2{font-size:20px}
+  .map-window header button{min-height:44px;padding:8px 10px}
+  .map-window canvas{max-height:74dvh}
+  .dialog{z-index:40}
+}
+@media(pointer:coarse) and (orientation:landscape),(max-width:760px) and (orientation:landscape){
+ .joystick{width:105px;height:105px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+ .mobile-acts{bottom:calc(env(safe-area-inset-bottom,0px) + 11px)}
+ .notice{bottom:112px}
+ .prompt{bottom:80px}
+ .area{top:20%;font-size:18px}
+}
 </style></head><body>
 <canvas id="world" aria-label="Waffle's forest game"></canvas><canvas id="view3d" aria-label="Waffle’s third-person forest adventure"></canvas><div class="vignette"></div><div class="reticle" aria-hidden="true"></div>
-<div class="hud"><div class="top"><section class="panel brand"><div class="portrait"></div><div><div class="title">Waffle's Woodland Adventure</div><div class="sub">The Whispering Woods</div><div class="status"><span id="level">Level 1</span><div class="xp"><i id="xp"></i></div><span id="xpText">0 XP</span></div></div></section><div class="right"><section class="panel quest"><div class="label">Current quest</div><h2 id="questTitle">A morning gathering</h2><p id="questText">Find 5 wild berries along the woodland trails.</p><div class="progress"><i id="questBar"></i></div></section><section class="panel map"><canvas id="mini" width="230" height="140"></canvas><div class="maplabel">WOODLAND MAP</div></section><div class="small-actions"><button class="reset" id="view-mode">3D (beta)</button><button class="reset" id="sound" aria-pressed="false" title="Toggle forest ambience and birds">Sound off</button><button class="reset" id="music" aria-pressed="false" title="Toggle adventure music">Music off</button><button class="reset" id="steps" aria-pressed="false" title="Toggle audible footsteps; enabling plays a sample">Steps off</button><button class="reset" id="mapBtn">Full map</button><button class="reset" id="restart">Restart</button></div></div></div>
-<div class="bottom"><div class="panel inventory" aria-label="Inventory"><div class="slot" title="Berries"><span>🫐</span><b id="berries">0</b></div><div class="slot" title="Glowstones"><span>💎</span><b id="stones">0</b></div><div class="slot" title="Acorns"><span>🌰</span><b id="acorns">0</b></div></div><div class="controls"><div class="dpad"><button data-key="up" aria-label="Walk north">▲</button><button data-key="left" aria-label="Walk west">◀</button><button data-key="down" aria-label="Walk south">▼</button><button data-key="right" aria-label="Walk east">▶</button></div><div class="mobile-acts"><button class="run-toggle" id="runToggle" aria-pressed="false">Run</button><button class="run-toggle" id="jumpBtn">Jump</button></div></div><div class="keys"><b>W A S D</b> / <b>↑ ↓ ← →</b> Walk<br><b>Shift</b> Run · <b>Space</b> Jump · <b>E</b> Interact<br><span class="look-help">Click or drag to look · <b>Q / R</b> Turn · <b>C</b> Change view</span><span class="map-help">Click a trail to walk · <b>C</b> Change view</span></div></div></div>
-<div class="area" id="area"></div><div class="notice" id="notice"></div><button class="prompt" id="interact">E · Talk</button><section id="dialog" class="panel dialog" role="dialog" aria-modal="true"><div style="font-size:48px" id="dialogIcon">🦉</div><h2 id="dialogTitle"></h2><p id="dialogText"></p><button id="dialogButton">Continue</button></section>
-<section id="mapOverlay" class="map-overlay" hidden><div class="panel map-window"><header><div><h2>The Whispering Woods</h2><span id="mapCount"></span></div><button id="closeMap">Close · M</button></header><canvas id="fullMap" width="960" height="672"></canvas></div></section><script src="game.js?v=17"></script></body></html>
+<div class="hud"><div class="top"><section class="panel brand"><div class="portrait"></div><div><div class="title">Waffle's Woodland Adventure</div><div class="sub">The Whispering Woods</div><div class="status"><span id="level">Level 1</span><div class="xp"><i id="xp"></i></div><span id="xpText">0 XP</span></div></div></section><div class="right"><section class="panel quest"><div class="label">Current quest</div><h2 id="questTitle">A morning gathering</h2><p id="questText">Find 5 wild berries along the woodland trails.</p><div class="progress"><i id="questBar"></i></div></section><section class="panel map"><canvas id="mini" width="230" height="140"></canvas><div class="maplabel">WOODLAND MAP</div></section><button id="mobileMenu" class="mobile-menu-button" aria-label="Open settings menu" aria-expanded="false" aria-controls="settingsDrawer"><span></span><span></span><span></span></button><div class="small-actions" id="settingsDrawer"><div class="mobile-menu-heading"><h2>Adventure</h2><button id="closeSettings" aria-label="Close settings">✕</button></div><div class="mobile-menu-details"><div id="menuLevel"></div><h3 id="menuQuestTitle"></h3><p id="menuQuestText"></p><div class="menu-inventory" id="menuInventory"></div></div><button class="reset" id="view-mode">3D (beta)</button><button class="reset" id="sound" aria-pressed="false" title="Toggle forest ambience and birds">Sound off</button><button class="reset" id="music" aria-pressed="false" title="Toggle adventure music">Music off</button><button class="reset" id="steps" aria-pressed="false" title="Toggle audible footsteps; enabling plays a sample">Steps off</button><button class="reset" id="mapBtn">Full map</button><button class="reset" id="restart">Restart</button></div></div></div>
+<div class="bottom"><div class="panel inventory" aria-label="Inventory"><div class="slot" title="Berries"><span>🫐</span><b id="berries">0</b></div><div class="slot" title="Glowstones"><span>💎</span><b id="stones">0</b></div><div class="slot" title="Acorns"><span>🌰</span><b id="acorns">0</b></div></div><div class="controls"><div id="joystick" class="joystick" role="application" aria-label="Move Waffle using the virtual joystick"><div class="joy-knob" id="joyKnob"></div></div><div class="mobile-acts"><button class="run-toggle" id="runToggle" aria-pressed="false" aria-label="Toggle running">Run</button><button class="run-toggle" id="jumpBtn" aria-label="Jump">Jump</button></div></div><div class="keys"><b>W A S D</b> / <b>↑ ↓ ← →</b> Walk<br><b>Shift</b> Run · <b>Space</b> Jump · <b>E</b> Interact<br><span class="look-help">Click or drag to look · <b>Q / R</b> Turn · <b>C</b> Change view</span><span class="map-help">Click a trail to walk · <b>C</b> Change view</span></div></div></div>
+<div id="menuShade" hidden></div><div class="area" id="area"></div><div class="notice" id="notice"></div><button class="prompt" id="interact">E · Talk</button><section id="dialog" class="panel dialog" role="dialog" aria-modal="true"><div style="font-size:48px" id="dialogIcon">🦉</div><h2 id="dialogTitle"></h2><p id="dialogText"></p><button id="dialogButton">Continue</button></section>
+<section id="mapOverlay" class="map-overlay" hidden><div class="panel map-window"><header><div><h2>The Whispering Woods</h2><span id="mapCount"></span></div><button id="closeMap">Close · M</button></header><canvas id="fullMap" width="960" height="672"></canvas></div></section><script src="game.js?v=18"></script></body></html>
