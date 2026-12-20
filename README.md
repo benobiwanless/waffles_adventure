@@ -1,11 +1,17 @@
-# Waffle’s Adventure v3.9 — Portrait Title and Original Music
-Extract this ZIP and upload ONLY index.html to the root of your existing GitHub Pages repository, replacing the current index.html. The other repository files may remain; the new page no longer needs them. Do not upload a containing folder or the ZIP itself. You may also open the extracted index.html directly in a modern browser to test offline.
-Eight additional patrols are placed across eight regions, including a second patrol in the starting woodland. Previous patrol locations and defeated IDs are unchanged.
+# Waffle’s Adventure v4.0 — The Eight Woodland Seals
 
-The complete game, detailed forest images, Waffle sprites, patrol sprites and walking animations, music and sound effects, and 3D beta are embedded directly. A loading screen waits for the actual detailed graphics, rather than showing placeholder drawings. Save progress uses the same localStorage key on the same GitHub Pages URL.
-The first download is larger; please wait for the loading screen to finish. Keep the original v3.5 files as a backup.
-Desktop controls: WASD/arrows to walk, Shift run, Space jump, F crossbow, E interact, M map. Mobile uses variable-speed joystick and contextual Fire button. Music and sound still require a click/tap to start.
+Extract this ZIP and upload only index.html to the root of your existing GitHub Pages repository, replacing the current index.html. Keep a backup of v3.9. The game is self-contained; you can also open the extracted HTML in a modern browser. No account, server, or other asset upload is needed.
 
-Version 3.8 pre-crops all sprite frames and uses a limited-concurrency image decoder with independent fallback sources and timeouts. The new cinematic menu appears at first load and after Restart; press Start or Continue Adventure when ready. Existing saves remain intact until Restart.
+## What's new
+- Eight original woodland shrines across different regions: four rune-sequence puzzles and four real crossbow-target trials.
+- Find Sunroot Sanctuary north of Waffle's cabin. Open Shrine journal in the settings menu to see all eight regions and the next reward.
+- Each recovered seal awards XP and unlocks a permanent upgrade: maximum health, crossbow damage, faster dodge recovery, or faster reload.
+- Shrine diamonds are visible on the map once discovered; Show Treasures reveals all shrines. Gold means completed.
+- Dodge patrol attacks with Space or the contextual mobile Dodge button. Move the joystick or movement keys first to choose a direction; otherwise dodge away from the nearest enemy.
+- Existing 25 regions, treasures, artwork, title screen, original soundtracks, footsteps, patrols, and crossbow are retained.
+- Shrine play is optimized for overhead view. Examining a shrine in the optional 3D beta switches to overhead.
 
-Version 3.9: separate portrait and landscape artwork, no visible version label, new original 1:51 title score and 7:04 adventure score. Browsers may block sound until the user taps Play title music or Start. Music setting applies to both screens; switching between the menu and play never runs both scores together.
+## Controls
+Desktop: WASD/arrows to walk, Shift to run, Space to dodge, J to jump, F to fire, E to interact, M for map. Mobile: variable-speed joystick and contextual Fire, Dodge and Interact buttons. Browsers may require a tap to start audio.
+
+Your existing save on the same URL is retained and upgraded with new shrine fields. Restart clears all progress including seals, then returns to the main menu.
